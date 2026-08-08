@@ -4,11 +4,11 @@ from fastapi import FastAPI
 from fastapi.responses import JSONResponse
 from sqlalchemy.exc import OperationalError
 
-from src.database.connection.database import migration_check
-from src.settings import api_config
-from src.rest.router.user_router import router as user_router
+from core.database import migration_check
+from core import api_config
+from routers.user_router import router as user_router
 
-logging.basicConfig(level=logging.INFO, filename='reg&login_system.log', filemode='a',
+logging.basicConfig(level=logging.INFO, filename='../reg&login_system.log', filemode='a',
                     format="%(asctime)s %(levelname)s %(message)s")
 
 app = FastAPI(title=api_config.PROJECT_NAME)

@@ -1,4 +1,4 @@
-from sqlalchemy import Column, Integer, String, Boolean, ForeignKey, DateTime
+from sqlalchemy import Column, Integer, String, Boolean
 from sqlalchemy.ext.declarative import declarative_base
 from sqlalchemy.orm import relationship
 
@@ -21,13 +21,4 @@ class User(Base):
                           cascade="all, delete-orphan",
                           passive_deletes=True)
 
-class Tokens(Base):
-    __tablename__ = 'tokens'
-    id = Column(Integer, primary_key=True, autoincrement=True, nullable=False, unique=True, index=True)
-    user_id = Column(Integer, ForeignKey('user.id', ondelete="CASCADE"), nullable=False)
-    token = Column(String, nullable=False, unique=True, index=True)
-    expire = Column(DateTime, nullable=False)
-    created = Column(DateTime, nullable=False)
 
-    user = relationship("User",
-                        back_populates="tokens")

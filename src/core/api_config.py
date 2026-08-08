@@ -1,8 +1,6 @@
 from dotenv import load_dotenv
 import os
 
-from passlib.context import CryptContext
-
 load_dotenv()
 
 PROJECT_NAME = os.getenv("PROJECT_NAME")
@@ -17,5 +15,4 @@ COOKIE_ACCESS_TOKEN = os.getenv("COOKIE_ACCESS_TOKEN")
 COOKIE_REFRESH_TOKEN = os.getenv("COOKIE_REFRESH_TOKEN")
 HASH_CRYPT_CONTEXT = os.getenv("HESH_CRYPT_CONTEXT")
 
-pwd_context = CryptContext(schemes=[HASH_CRYPT_CONTEXT], deprecated="auto")
 

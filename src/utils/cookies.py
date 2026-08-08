@@ -2,7 +2,7 @@ from typing import Optional
 
 from fastapi import Response, Request
 
-from settings.api_config import COOKIE_ACCESS_TOKEN, COOKIE_HTTPONLY, COOKIE_SAMESITE, COOKIE_SECURE, \
+from core.api_config import COOKIE_ACCESS_TOKEN, COOKIE_HTTPONLY, COOKIE_SAMESITE, COOKIE_SECURE, \
     ACCESS_TOKEN_EXPIRE_MINUTES, COOKIE_REFRESH_TOKEN, REFRESH_TOKEN_EXPIRE_DAYS
 
 
