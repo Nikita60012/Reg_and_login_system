@@ -8,3 +8,7 @@ class RefToken:
     token: str
     expire: datetime
     created: datetime
+
+@dataclass
+class TokenInfo(RefToken):
+    id: int

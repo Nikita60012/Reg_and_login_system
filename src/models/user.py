@@ -16,7 +16,7 @@ class User(Base):
     is_active = Column(Boolean, nullable=False, default=True, index=True)
     is_superuser = Column(Boolean, nullable=False, default=False, index=True)
 
-    tokens = relationship("Tokens",
+    token = relationship("Token",
                           back_populates="user",
                           cascade="all, delete-orphan",
                           passive_deletes=True)

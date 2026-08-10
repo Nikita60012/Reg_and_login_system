@@ -24,3 +24,13 @@ class PassChange:
 class AuthData:
     email: str
     password: str
+
+@dataclass
+class UserInfo:
+    id: int
+    name: str
+    surname: str
+    email: str
+    is_active: bool
+    is_superuser: bool
+    patronym: str = None

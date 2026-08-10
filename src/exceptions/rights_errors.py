@@ -11,15 +11,22 @@ def user_blocked(user_id: int) -> NoReturn:
     )
 
 def access_token_expire_error() -> NoReturn:
-    logging.error(f"Unauthorized error, access token is expired. Redirect to login")
+    logging.error(f"Unauthorized error, access token is expired")
     raise HTTPException(
         status_code=401,
-        detail="Unauthorized error, access token is expired. Redirect to login"
+        detail="Unauthorized error, access token is expired"
     )
 
 def refresh_token_expire_error() -> NoReturn:
-    logging.error(f"Unauthorized error, refresh token is expired")
+    logging.error(f"Unauthorized error, refresh token is expired. Redirect to login")
     raise HTTPException(
         status_code=401,
-        detail="Unauthorized error, refresh token is expired"
+        detail="Unauthorized error, refresh token is expired. Redirect to login"
+    )
+
+def not_is_superuser(user_id: int) -> NoReturn:
+    logging.error(f"User {user_id} try to use admin privilege")
+    raise HTTPException(
+        status_code=403,
+        detail=f"User {user_id} is not a superuser"
     )

@@ -7,7 +7,7 @@ from sqlalchemy.ext.asyncio import async_engine_from_config
 
 from alembic import context
 
-from core.db_config import DB_HOST, DB_PORT, DB_USER, DB_NAME, DB_PASS
+from src.core.db_config import DB_HOST, DB_PORT, DB_USER, DB_NAME, DB_PASS
 from src.models import Base
 # this is the Alembic Config object, which provides
 # access to the values within the .ini file in use.

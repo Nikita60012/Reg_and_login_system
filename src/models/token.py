@@ -1,10 +1,10 @@
 from sqlalchemy import Column, Integer, String, ForeignKey, DateTime
 from sqlalchemy.orm import relationship
 
-from user import Base
+from src.models.user import Base
 
 class Token(Base):
-    __tablename__ = 'tokens'
+    __tablename__ = 'token'
     id = Column(Integer, primary_key=True, autoincrement=True, nullable=False, unique=True, index=True)
     user_id = Column(Integer, ForeignKey('user.id', ondelete="CASCADE"), nullable=False)
     token = Column(String, nullable=False, unique=True, index=True)
@@ -12,4 +12,4 @@ class Token(Base):
     created = Column(DateTime, nullable=False)
 
     user = relationship("User",
-                        back_populates="tokens")
+                        back_populates="token")

@@ -8,13 +8,14 @@ from sqlalchemy import delete, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.sql.annotation import Annotated
 
-from exceptions.valid_errors import invalid_token
-from models.token import Token
-from models.user import User
-from core.database import get_async_db_session
-from exceptions.api_errors import expired_access_token
-from core.api_config import JWT_SECRET_KEY, JWT_ALGORITHM, HASH_CRYPT_CONTEXT
-from utils.tokens import build_access_token, build_refresh_token
+from src.exceptions.rights_errors import not_is_superuser
+from src.exceptions.valid_errors import invalid_token, user_not_found
+from src.models.token import Token
+from src.models.user import User
+from src.core.database import get_async_db_session
+from src.exceptions.api_errors import expired_access_token
+from src.core.api_config import JWT_SECRET_KEY, JWT_ALGORITHM, HASH_CRYPT_CONTEXT
+from src.utils.tokens import build_access_token, build_refresh_token
 
 pwd_context = CryptContext(schemes=[HASH_CRYPT_CONTEXT], deprecated="auto")
 
@@ -22,36 +23,46 @@ pwd_context = CryptContext(schemes=[HASH_CRYPT_CONTEXT], deprecated="auto")
 def hash_password(password: str) -> str:
     return pwd_context.hash(password)
 
+
 def verify_password(plain: str, hashed: str) -> bool:
     return pwd_context.verify(plain, hashed)
+
+
+def verify_admin(admin_data: User) -> None:
+    if not admin_data:
+        user_not_found()
+    if not admin_data.is_superuser:
+        not_is_superuser(admin_data.id)
+
 
 def create_access_token(data: dict) -> str:
     to_encode = build_access_token(data)
     return jwt.encode(to_encode, JWT_SECRET_KEY, algorithm=JWT_ALGORITHM)
 
+
 def create_refresh_token(data: dict) -> str:
     to_encode = build_refresh_token(data)
     return jwt.encode(to_encode, JWT_SECRET_KEY, algorithm=JWT_ALGORITHM)
 
-def access_token_check(access_token: str) -> Optional[int]:
+
+def access_token_check(access_token: str) -> int:
     try:
-        token = jwt.decode(access_token, JWT_SECRET_KEY, algorithm=JWT_ALGORITHM)
-        return token["sub"]
+        token = jwt.decode(access_token, JWT_SECRET_KEY, algorithms=[JWT_ALGORITHM])
+        return int(token["sub"])
     except jwt.ExpiredSignatureError:
         expired_access_token()
     except jwt.InvalidTokenError as e:
         invalid_token(e)
 
 
-def refresh_token_check(refresh_token: str) -> Optional[int]:
+def refresh_token_check(refresh_token: str) -> int:
     try:
-        token = jwt.decode(refresh_token, JWT_SECRET_KEY, algorithm=JWT_ALGORITHM)
-        return token["sub"]
+        token = jwt.decode(refresh_token, JWT_SECRET_KEY, algorithms=[JWT_ALGORITHM])
+        return int(token["sub"])
     except jwt.ExpiredSignatureError:
         expired_access_token()
     except jwt.InvalidTokenError as e:
         invalid_token(e)
-
 
 
 async def del_refresh_token(email: str,

@@ -4,10 +4,10 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, Response, Request
 from fastapi.params import Body
 
-from dependencies.services import get_user_service
-from services.user_service import UserService
-from utils.cookies import set_cookie, get_token_from_cookies, clear_tokens_cookies
-from schemas.user import UserData, PassChange
+from src.dependencies.services import get_user_service
+from src.services.user_service import UserService
+from src.utils.cookies import set_cookie, get_token_from_cookies, clear_tokens_cookies
+from src.schemas.user import UserData, PassChange
 
 router = APIRouter(
     prefix="/user",
@@ -15,7 +15,7 @@ router = APIRouter(
 )
 
 
-@router.get("/", tags=["user"])
+@router.get("/", tags=["user_get"])
 async def get_user(request: Request, session: Annotated[UserService, Depends(get_user_service)]) -> dict:
     token = get_token_from_cookies(request)
     user = await session.get_user(token)
@@ -23,7 +23,7 @@ async def get_user(request: Request, session: Annotated[UserService, Depends(get
     return asdict(user)
 
 
-@router.put("/update_data", tags=["update_data"])
+@router.put("/update_user_data", tags=["update_user_data"])
 async def update_user_data(request: Request, user_data: Annotated[UserData, Body()],
                            session: Annotated[UserService, Depends(get_user_service)]) -> dict:
     token = get_token_from_cookies(request)

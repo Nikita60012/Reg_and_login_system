@@ -32,6 +32,13 @@ def user_not_found() -> NoReturn:
         detail="User not found"
     )
 
+def users_not_found() -> NoReturn:
+    logging.error(f"Users not found")
+    raise HTTPException(
+        status_code=404,
+        detail="Users not found"
+    )
+
 def user_already_exists(email: str) -> NoReturn:
     logging.info(f"User {email} already exists")
     raise HTTPException(
@@ -44,6 +51,13 @@ def token_not_found() -> NoReturn:
     raise HTTPException(
         status_code=404,
         detail="Token not found"
+    )
+
+def tokens_not_found() -> NoReturn:
+    logging.error(f"Tokens not found")
+    raise HTTPException(
+        status_code=404,
+        detail="Tokens not found"
     )
 
 def invalid_token(e: jwt.InvalidTokenError) -> NoReturn:
