@@ -1,4 +1,4 @@
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from sqlalchemy.exc import IntegrityError
 
 from exceptions.valid_errors import user_not_found, token_not_found
@@ -23,11 +23,11 @@ class AuthService:
         try:
             if not is_valid_email(email=user_data.email):
                 invalid_email()
-            if await self.user_repo.email_exists_repo(email=user_data.email) is not None:
+            if await self.user_repo.email_exists_repo(email=user_data.email):
                 user_already_exists(email=user_data.email)
             # TODO если пользователь удалял аккаунт - восстановить его
-            user_data.password = hash_password(password=user_data.password)
-            user_id = await self.user_repo.create_user_repo(user_data=user_data)
+            hashed_password = hash_password(password=user_data.password)
+            user_id = await self.user_repo.create_user_repo(user_data=user_data, hashed_password=hashed_password)
             access_token = create_access_token({"sub": str(user_id)})
             refresh_token = create_refresh_token({"sub": str(user_id)})
             await self.token_repo.create_token_repo(RefToken(
@@ -61,7 +61,7 @@ class AuthService:
         await self.token_repo.create_token_repo(RefToken(
             user_id=user.id,
             token=refresh_token,
-            expire=datetime.now() + timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES),
+            expire=datetime.now(timezone.utc) + timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES),
             created=datetime.now()
         ))
         await self.token_repo.commit()

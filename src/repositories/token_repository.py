@@ -48,7 +48,7 @@ class TokenRepository:
         result = await self.session.execute(
             select(Token)
         )
-        tokens = result.scalar().all()
+        tokens = result.scalars().all()
         return [
             TokenInfo(id=token.id, user_id=token.user_id,
                       token=token.token, expire=token.expire,

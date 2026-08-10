@@ -28,10 +28,10 @@ class AdminService:
         verify_admin(admin)
         if not is_valid_email(email=data.email):
             invalid_email()
-        if await self.user_repo.email_exists_repo(email=data.email) is not None:
+        if await self.user_repo.email_exists_repo(email=data.email):
             user_already_exists(email=data.email)
-        data.password = hash_password(data.password)
-        await self.admin_repo.create_admin_repo(data=data)
+        hashed_password = hash_password(data.password)
+        await self.admin_repo.create_admin_repo(data=data, hashed_password=hashed_password)
         await self.admin_repo.commit()
         return {"admin_id": admin_id}
 
@@ -65,9 +65,14 @@ class AdminService:
         if admin is None:
             user_not_found()
         verify_admin(admin)
-        await self.user_repo.create_user_repo(data)
+        if not is_valid_email(email=data.email):
+            invalid_email()
+        if await self.user_repo.email_exists_repo(email=data.email):
+            user_already_exists(email=data.email)
+        hashed_password = hash_password(data.password)
+        result = await self.user_repo.create_user_repo(user_data=data, hashed_password=hashed_password)
         await self.user_repo.commit()
-        return {"admin_id": admin_id}
+        return {"admin_id": admin_id, "user_id": result}
 
     async def get_users(self, token: str) -> dict:
         admin_id = access_token_check(token)
@@ -95,7 +100,7 @@ class AdminService:
         return {"admin_id": admin_id,
                 "user_data": asdict(user)}
 
-    async def delete_user(self, token, user_id: int) -> dict:
+    async def deactivate_user(self, token, user_id: int) -> dict:
         admin_id = access_token_check(token)
         admin = await self.user_repo.get_user_by_id_repo(user_id=admin_id)
         if admin is None:
@@ -103,7 +108,7 @@ class AdminService:
         verify_admin(admin)
         if await self.user_repo.get_user_by_id_repo(user_id=user_id) is None:
             user_not_found()
-        await self.user_repo.delete_user_repo(user_id)
+        await self.user_repo.deactivate_user_repo(user_id)
         await self.user_repo.commit()
         return {"user_id": user_id}
 

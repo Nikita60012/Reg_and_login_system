@@ -53,13 +53,13 @@ class UserService:
         hashed_pass = hash_password(data.new_password)
         await self.user_repo.update_pass_repo(user_id=user_id, password=hashed_pass)
 
-    async def del_user(self, access_token: str) -> int:
+    async def deactivate_user(self, access_token: str) -> int:
         if not access_token:
             access_token_expire_error()
         user_id = access_token_check(access_token)
         if await self.user_repo.get_user_by_id_repo(user_id=user_id) is None:
             user_not_found()
-        await self.user_repo.delete_user_repo(user_id=user_id)
+        await self.user_repo.deactivate_user_repo(user_id=user_id)
         await self.user_repo.commit()
         return user_id
 
@@ -75,5 +75,5 @@ class UserService:
                                                       expire=datetime.now() + timedelta(
                                                           days=REFRESH_TOKEN_EXPIRE_DAYS),
                                                       created=datetime.now()))
-        await self.token_repo.session.commit()
+        await self.token_repo.commit()
         return [user_id, access_token, refresh_token]

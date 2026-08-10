@@ -68,10 +68,10 @@ async def get_users(request: Request, session: Annotated[AdminService, Depends(g
 
 
 @router.delete("/delete_user/{user_id}", tags=["delete_user"])
-async def delete_user(user_id: int, request: Request,
-                      session: Annotated[AdminService, Depends(get_admin_service)]) -> dict:
+async def deactivate_user(user_id: int, request: Request,
+                          session: Annotated[AdminService, Depends(get_admin_service)]) -> dict:
     token = get_token_from_cookies(request)
-    result = await session.delete_user(token, user_id)
+    result = await session.deactivate_user(token, user_id)
     logging.info(f"Admin: {result['admin_id']} delete user: {user_id}")
     return {"message": "User deleted"}
 

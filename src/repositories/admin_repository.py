@@ -10,16 +10,16 @@ class AdminRepository:
     def __init__(self, session: AsyncSession):
         self.session = session
 
-    async def create_admin_repo(self, data: RegAdminData) -> None:
+    async def create_admin_repo(self, data: RegAdminData, hashed_password: str) -> None:
         await self.session.execute(
             insert(User).values(name=data.name, surname=data.surname,
-                                email=data.email, password=data.password,
+                                email=data.email, password=hashed_password,
                                 is_superuser=data.is_superuser, patronym=data.patronym)
         )
 
     async def make_admin_repo(self, user_id: int) -> None:
         await self.session.execute(
-            update(User.is_superuser).where(User.id == user_id).values(is_superuser=True)
+            update(User).where(User.id == user_id).values(is_superuser=True)
         )
 
     async def remove_admin(self, user_id: int) -> None:

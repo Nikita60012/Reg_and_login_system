@@ -42,10 +42,10 @@ async def update_password(request: Request, data: Annotated[PassChange, Body()],
 
 
 @router.delete("/delete_user", tags=["delete_user"])
-async def delete_user(request: Request, response: Response,
-                      session: Annotated[UserService, Depends(get_user_service)]) -> dict:
+async def deactivate_user(request: Request, response: Response,
+                          session: Annotated[UserService, Depends(get_user_service)]) -> dict:
     token = get_token_from_cookies(request)
-    user_id = await session.del_user(token)
+    user_id = await session.deactivate_user(token)
     clear_tokens_cookies(response)
     logging.info(f"User: {user_id} deleted")
     return {"message": "User deleted"}

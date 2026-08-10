@@ -1,15 +1,9 @@
 import jwt
-from fastapi import Depends
 from passlib.context import CryptContext
-from sqlalchemy import delete, select
-from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy.sql.annotation import Annotated
 
 from src.exceptions.rights_errors import not_is_superuser
 from src.exceptions.valid_errors import invalid_token, user_not_found
-from src.models.token import Token
 from src.models.user import User
-from src.core.database import get_async_db_session
 from src.exceptions.rights_errors import access_token_expire_error
 from src.core.api_config import JWT_SECRET_KEY, JWT_ALGORITHM, HASH_CRYPT_CONTEXT
 from src.utils.tokens import build_access_token, build_refresh_token
@@ -60,13 +54,3 @@ def refresh_token_check(refresh_token: str) -> int:
         access_token_expire_error()
     except jwt.InvalidTokenError as e:
         invalid_token(e)
-
-
-async def del_refresh_token(email: str,
-                            session: Annotated[AsyncSession, Depends(get_async_db_session)]):
-    id_stmt = select(User.id).where(User.email == email)
-    user_id = await session.execute(id_stmt).scalar_one_or_none()
-    if user_id:
-        del_stmt = delete(Token).where(Token.user_id == user_id)
-        await session.execute(del_stmt)
-    await session.commit()
