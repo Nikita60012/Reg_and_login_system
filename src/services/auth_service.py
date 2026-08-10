@@ -1,10 +1,8 @@
-import logging
 from datetime import datetime, timedelta
 from sqlalchemy.exc import IntegrityError
 
 from exceptions.valid_errors import user_not_found, token_not_found
 from src.core.api_config import ACCESS_TOKEN_EXPIRE_MINUTES
-from src.exceptions.api_errors import unexpected_error
 from src.exceptions.rights_errors import user_blocked, refresh_token_expire_error
 from src.exceptions.valid_errors import user_already_exists, invalid_email, invalid_email_or_password
 from src.repositories.token_repository import TokenRepository
