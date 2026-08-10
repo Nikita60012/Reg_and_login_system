@@ -1,5 +1,6 @@
 from dataclasses import dataclass
 
+
 @dataclass
 class RegUserData:
     name: str
@@ -8,6 +9,7 @@ class RegUserData:
     password: str
     patronym: str = None
 
+
 @dataclass
 class UserData:
     name: str
@@ -15,15 +17,18 @@ class UserData:
     email: str
     patronym: str = None
 
+
 @dataclass
 class PassChange:
     current_password: str
     new_password: str
 
+
 @dataclass
 class AuthData:
     email: str
     password: str
+
 
 @dataclass
 class UserInfo:

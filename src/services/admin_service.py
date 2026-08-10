@@ -1,5 +1,4 @@
 from dataclasses import asdict
-
 from pygments.lexers import data
 
 from exceptions.valid_errors import token_not_found, user_not_found, tokens_not_found, invalid_email, \

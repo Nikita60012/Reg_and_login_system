@@ -4,6 +4,7 @@ from sqlalchemy.orm import relationship
 
 Base = declarative_base()
 
+
 class User(Base):
     __tablename__ = 'user'
 
@@ -17,8 +18,6 @@ class User(Base):
     is_superuser = Column(Boolean, nullable=False, default=False, index=True)
 
     token = relationship("Token",
-                          back_populates="user",
-                          cascade="all, delete-orphan",
-                          passive_deletes=True)
-
-
+                         back_populates="user",
+                         cascade="all, delete-orphan",
+                         passive_deletes=True)

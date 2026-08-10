@@ -21,5 +21,5 @@ async def get_async_db_session() -> AsyncGenerator[AsyncSession, None]:
 
 
 def migration_check():
-    alembic_cfg = Config('alembic.ini',)
+    alembic_cfg = Config('alembic.ini')
     command.upgrade(alembic_cfg, 'head')

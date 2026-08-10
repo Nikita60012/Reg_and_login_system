@@ -9,6 +9,7 @@ class RefToken:
     expire: datetime
     created: datetime
 
+
 @dataclass
 class TokenInfo(RefToken):
     id: int

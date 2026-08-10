@@ -13,6 +13,7 @@ def build_access_token(data: dict) -> dict:
     })
     return to_encode
 
+
 def build_refresh_token(data: dict) -> dict:
     to_encode = data.copy()
     expire = datetime.now(timezone.utc) + timedelta(days=REFRESH_TOKEN_EXPIRE_DAYS)

@@ -1,6 +1,4 @@
-from typing import Optional
-
-from sqlalchemy import select, insert, update, delete
+from sqlalchemy import select, insert, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.models import User

@@ -1,7 +1,4 @@
-from typing import Optional
-
 import jwt
-
 from fastapi import Depends
 from passlib.context import CryptContext
 from sqlalchemy import delete, select
@@ -13,7 +10,7 @@ from src.exceptions.valid_errors import invalid_token, user_not_found
 from src.models.token import Token
 from src.models.user import User
 from src.core.database import get_async_db_session
-from src.exceptions.rights_errors import  access_token_expire_error
+from src.exceptions.rights_errors import access_token_expire_error
 from src.core.api_config import JWT_SECRET_KEY, JWT_ALGORITHM, HASH_CRYPT_CONTEXT
 from src.utils.tokens import build_access_token, build_refresh_token
 

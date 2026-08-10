@@ -44,7 +44,6 @@ class TokenRepository:
         )
         return result.rowcount == 0
 
-
     async def get_tokens_repo(self) -> list[TokenInfo]:
         result = await self.session.execute(
             select(Token)

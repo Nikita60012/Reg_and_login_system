@@ -73,7 +73,7 @@ class UserService:
         refresh_token = create_refresh_token({"sub": str(user_id)})
         await self.token_repo.create_token_repo(Token(user_id=user_id, token=refresh_token,
                                                       expire=datetime.now() + timedelta(
-                                                         days=REFRESH_TOKEN_EXPIRE_DAYS),
+                                                          days=REFRESH_TOKEN_EXPIRE_DAYS),
                                                       created=datetime.now()))
         await self.token_repo.session.commit()
         return [user_id, access_token, refresh_token]

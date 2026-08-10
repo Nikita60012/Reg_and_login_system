@@ -19,7 +19,7 @@ class AdminRepository:
 
     async def make_admin_repo(self, user_id: int) -> None:
         await self.session.execute(
-            update(User.is_superuser).where(User.id==user_id).values(is_superuser=True)
+            update(User.is_superuser).where(User.id == user_id).values(is_superuser=True)
         )
 
     async def remove_admin(self, user_id: int) -> None:
@@ -33,18 +33,17 @@ class AdminRepository:
         )
         users = result.scalars().all()
         return [
-        UserInfo(
-            id=user.id, name=user.name,
-            surname=user.surname, patronym=user.patronym,
-            email=user.email, is_active=user.is_active,
-            is_superuser=user.is_superuser
-        )
-        for user in users
-    ]
+            UserInfo(
+                id=user.id, name=user.name,
+                surname=user.surname, patronym=user.patronym,
+                email=user.email, is_active=user.is_active,
+                is_superuser=user.is_superuser
+            )
+            for user in users
+        ]
 
     async def commit(self):
         await self.session.commit()
 
     async def rollback(self):
         await self.session.rollback()
-
