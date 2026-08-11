@@ -1,3 +1,5 @@
+from datetime import datetime, timezone
+
 from sqlalchemy import insert, delete, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -27,12 +29,18 @@ class TokenRepository:
         )
         return result.scalar_one_or_none()
 
+    async def delete_all_user_expired_tokens_repo(self, user_id: int) -> None:
+        await self.session.execute(
+            delete(Token).where(Token.user_id == user_id,
+                                Token.expire < datetime.now(timezone.utc))
+        )
+
     async def delete_all_user_tokens_repo(self, user_id: int) -> None:
         await self.session.execute(
             delete(Token).where(Token.user_id == user_id)
         )
 
-    async def delete_user_token_repo(self, user_id: int, token: str) -> bool:
+    async def delete_user_current_token_repo(self, user_id: int, token: str) -> bool:
         result = await self.session.execute(
             delete(Token).where(Token.user_id == user_id, Token.token == token)
         )
@@ -43,6 +51,11 @@ class TokenRepository:
             delete(Token).where(Token.id == token_id)
         )
         return result.rowcount == 0
+
+    async def delete_old_tokens_repo(self, cutoff: datetime) -> None:
+        await self.session.execute(
+            delete(Token).where(Token.expire < cutoff)
+        )
 
     async def get_tokens_repo(self) -> list[TokenInfo]:
         result = await self.session.execute(

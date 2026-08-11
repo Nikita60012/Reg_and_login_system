@@ -52,6 +52,8 @@ class UserService:
             invalid_password()
         hashed_pass = hash_password(data.new_password)
         await self.user_repo.update_pass_repo(user_id=user_id, password=hashed_pass)
+        await self.user_repo.commit()
+        await self.token_repo.delete_all_user_token_repo(user_id=user_id, token=access_token)
 
     async def deactivate_user(self, access_token: str) -> int:
         if not access_token:
@@ -67,7 +69,7 @@ class UserService:
         if not refresh_token:
             refresh_token_expire_error()
         user_id = refresh_token_check(refresh_token)
-        if await self.token_repo.delete_user_token_repo(user_id=user_id, token=refresh_token):
+        if await self.token_repo.delete_user_current_token_repo(user_id=user_id, token=refresh_token):
             token_not_found()
         access_token = create_access_token({"sub": str(user_id)})
         refresh_token = create_refresh_token({"sub": str(user_id)})

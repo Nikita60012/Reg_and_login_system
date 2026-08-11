@@ -55,7 +55,7 @@ class AuthService:
             invalid_email_or_password()
         if not user.is_active:
             user_blocked(user.id)
-        await self.token_repo.delete_all_user_tokens_repo(user.id)
+        await self.token_repo.delete_all_user_expired_tokens_repo(user.id)
         access_token = create_access_token({"sub": str(user.id)})
         refresh_token = create_refresh_token({"sub": str(user.id)})
         await self.token_repo.create_token_repo(RefToken(
@@ -77,7 +77,7 @@ class AuthService:
         user_id = access_token_check(access_token)
         if await self.user_repo.get_user_by_id_repo(user_id) is None:
             user_not_found()
-        if await self.token_repo.delete_user_token_repo(user_id, access_token):
+        if await self.token_repo.delete_user_current_token_repo(user_id, access_token):
             token_not_found()
         await self.token_repo.commit()
         return {"user_id": user_id}
