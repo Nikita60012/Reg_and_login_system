@@ -20,11 +20,11 @@ logging.basicConfig(level=logging.INFO, filename='./reg&login_system.log', filem
 
 @asynccontextmanager
 async def lifespan(myapp: FastAPI):
-    logging.info("🚀 Starting up application...")
+    logging.info("Starting up application...")
     asyncio.create_task(cleanup_old_tokens())
-    logging.info("✅ Token cleanup task started")
+    logging.info("Token cleanup task started")
     yield
-    logging.info("🛑 Shutting down application...")
+    logging.info("Shutting down application...")
 
 app = FastAPI(title=api_config.PROJECT_NAME,
               lifespan=lifespan)
