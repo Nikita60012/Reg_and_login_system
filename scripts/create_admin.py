@@ -1,15 +1,17 @@
 import asyncio
 import getpass
+import sys
+from pathlib import Path
+from sqlalchemy import select
 
+sys.path.insert(0, str(Path(__file__).parent.parent))
 from src.core.database import get_async_db_session
 from src.core.security import hash_password
 from src.models.user import User
-from sqlalchemy import select
 
 
 async def create_admin():
-
-    print("\n" + "=" * 50)
+    print("" + "=" * 50)
     print("CREATE ADMIN")
     print("=" * 50)
 
@@ -17,14 +19,10 @@ async def create_admin():
     if not email:
         return
 
-    password = getpass.getpass("Password (min 8 characters): ").strip()
-    if len(password) < 8:
-        print("Password must be at least 8 characters long")
-        return
-
-    name = input("👤 Name (default Admin): ").strip() or "Admin"
-    surname = input("👤 Surname (default Admin): ").strip() or "Admin"
-    patronym = input("👤 Patronym (default Admin): ").strip() or "Admin"
+    password = getpass.getpass("Password: ").strip()
+    name = input("Name (default Admin): ").strip() or "Admin"
+    surname = input("Surname (default Admin): ").strip() or "Admin"
+    patronym = input("Patronym (default Admin): ").strip() or "Admin"
 
     async for session in get_async_db_session():
         result = await session.execute(
@@ -33,7 +31,7 @@ async def create_admin():
         existing = result.scalar_one_or_none()
 
         if existing:
-            print(f"\nUser {email} already exists!")
+            print(f"User {email} already exists!")
 
         hashed = hash_password(password)
 
@@ -50,12 +48,12 @@ async def create_admin():
         session.add(new_admin)
         await session.commit()
 
-        print(f"\nAdmin is created!")
-        print(f"   ID: {new_admin.id}")
-        print(f"   Email: {email}")
-        print(f"   Name: {name}")
-        print(f"   Surname: {surname}")
-        print(f"   Patronym: {patronym}")
+        print(f"Admin is created!")
+        print(f"    ID: {new_admin.id}")
+        print(f"    Email: {email}")
+        print(f"    Name: {name}")
+        print(f"    Surname: {surname}")
+        print(f"    Patronym: {patronym}")
 
 
 if __name__ == "__main__":
