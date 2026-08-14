@@ -1,9 +1,7 @@
 import jwt
 from passlib.context import CryptContext
 
-from src.exceptions.rights_errors import not_is_superuser
-from src.exceptions.valid_errors import invalid_token, user_not_found
-from src.models.user import User
+from src.exceptions.valid_errors import invalid_token
 from src.exceptions.rights_errors import access_token_expire_error
 from src.core.api_config import JWT_SECRET_KEY, JWT_ALGORITHM, HASH_CRYPT_CONTEXT
 from src.utils.tokens import build_access_token, build_refresh_token
@@ -17,13 +15,6 @@ def hash_password(password: str) -> str:
 
 def verify_password(plain: str, hashed: str) -> bool:
     return pwd_context.verify(plain, hashed)
-
-
-def verify_admin(admin_data: User) -> None:
-    if not admin_data:
-        user_not_found()
-    if not admin_data.is_superuser:
-        not_is_superuser(admin_data.id)
 
 
 def create_access_token(data: dict) -> str:

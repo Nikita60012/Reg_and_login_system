@@ -14,26 +14,25 @@ router = APIRouter(
 )
 
 
-@router.post("/registration", tags=["registration"])
-async def registration(user_data: Annotated[RegUserData, Body()],
+@router.post("/reg")
+async def registration(data: Annotated[RegUserData, Body()],
                        response: Response, service: Annotated[AuthService, Depends(get_auth_service)]) -> dict:
-    result = await service.register_user(user_data=user_data)
-    logging.info(f"access_token: {result['access_token']} refresh_token: {result['refresh_token']}")
+    result = await service.register_user(data=data)
     set_cookie(response, result['access_token'], result['refresh_token'])
     logging.info(f"User: {result['user_id']} registered")
     return {"message": "User registered"}
 
 
-@router.post("/login", tags=["login"])
-async def login(auth_data: Annotated[AuthData, Body()], response: Response,
+@router.post("/login")
+async def login(data: Annotated[AuthData, Body()], response: Response,
                 service: Annotated[AuthService, Depends(get_auth_service)]) -> dict:
-    result = await service.login_user(auth_data=auth_data)
+    result = await service.login_user(data=data)
     set_cookie(response, result['access_token'], result['refresh_token'])
     logging.info(f"User: {result['user_id']} logged in")
     return {"message": "User logged in"}
 
 
-@router.post("/logout", tags=["logout"])
+@router.delete("/logout")
 async def logout(request: Request, response: Response,
                  service: Annotated[AuthService, Depends(get_auth_service)]) -> dict:
     access_token = get_token_from_cookies(request)

@@ -1,15 +1,13 @@
-from dataclasses import dataclass
 from datetime import datetime
+from pydantic import BaseModel
 
 
-@dataclass
-class RefToken:
+class TokenData(BaseModel):
     user_id: int
     token: str
     expire: datetime
     created: datetime
 
 
-@dataclass
-class TokenInfo(RefToken):
+class FullTokenData(TokenData):
     id: int

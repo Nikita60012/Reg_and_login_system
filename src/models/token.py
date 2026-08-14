@@ -13,4 +13,4 @@ class Token(Base):
     created = Column(DateTime, nullable=False)
 
     user = relationship("User",
-                        back_populates="token")
+                        back_populates="tokens")

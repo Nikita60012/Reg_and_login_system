@@ -1,6 +1,7 @@
-from sqlalchemy import Column, Integer, String, Boolean
+from sqlalchemy import Column, Integer, String, Boolean, ForeignKey
 from sqlalchemy.ext.declarative import declarative_base
 from sqlalchemy.orm import relationship
+
 
 Base = declarative_base()
 
@@ -16,8 +17,14 @@ class User(Base):
     password = Column(String, nullable=False)
     is_active = Column(Boolean, nullable=False, default=True, index=True)
     is_superuser = Column(Boolean, nullable=False, default=False, index=True)
+    role_id = Column(Integer, ForeignKey("roles.id", ondelete="SET NULL"), nullable=True)
 
-    token = relationship("Token",
-                         back_populates="user",
-                         cascade="all, delete-orphan",
-                         passive_deletes=True)
+    role = relationship("Role",
+                        back_populates="users",
+                        foreign_keys=[role_id])
+
+    tokens = relationship("Token",
+                          back_populates="user",
+                          cascade="all, delete-orphan",
+                          passive_deletes=True,
+                          foreign_keys="Token.user_id")

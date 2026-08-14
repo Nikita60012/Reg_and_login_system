@@ -1,8 +1,9 @@
 from sqlalchemy import select, insert, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from src.schemas.admin import RegAdminData
 from src.models import User
-from src.schemas.user import RegUserData, UserData
+from src.schemas.user import RegUserData, UserData, ChangeUserRole
 
 
 class UserRepository:
@@ -11,29 +12,59 @@ class UserRepository:
 
     async def email_exists_repo(self, email: str) -> bool:
         result = await self.session.execute(
-            select(User.id).where(User.email == email)
+            select(User.is_active).where(User.email == email)
         )
-        return result.scalar_one_or_none() is not None
+        return result.scalar_one_or_none()
 
-    async def create_user_repo(self, user_data: RegUserData, hashed_password: str) -> int:
+    async def create_admin_repo(self, data: RegAdminData, hashed_password: str) -> None:
+        await self.session.execute(
+            insert(User).values(name=data.name, surname=data.surname,
+                                patronym=data.patronym, email=data.email,
+                                password=hashed_password, is_superuser=data.is_superuser)
+        )
+
+    async def create_user_repo(self, data: RegUserData, hashed_password: str) -> int:
         result = await self.session.execute(
-            insert(User).values(name=user_data.name, surname=user_data.surname,
-                                patronym=user_data.patronym, email=user_data.email,
+            insert(User).values(name=data.name, surname=data.surname,
+                                patronym=data.patronym, email=data.email,
                                 password=hashed_password).returning(User.id)
         )
         return result.scalar()
 
-    async def get_user_by_email_repo(self, email: str) -> User:
-        result = await self.session.execute(
-            select(User).where(User.email == email)
+    async def make_admin_repo(self, user_id: int) -> None:
+        await self.session.execute(
+            update(User).where(User.id == user_id).values(is_superuser=True)
         )
-        return result.scalar_one_or_none()
 
-    async def get_user_by_id_repo(self, user_id: int) -> User:
+    async def get_all_admins_repo(self) -> list[User]:
         result = await self.session.execute(
-            select(User).where(User.id == user_id)
+            select(User).where(User.is_superuser == True)
         )
-        return result.scalar_one_or_none()
+        admins = result.scalars().all()
+        if admins:
+            return admins
+        return []
+
+    async def get_user_repo(self, user_id: int = None, email: str = None) -> User:
+        result = None
+        if user_id is not None:
+            result = await self.session.execute(
+                select(User).where(User.id == user_id)
+            )
+        elif email is not None:
+            result = await self.session.execute(
+                select(User).where(User.email == email)
+            )
+        return result.scalar_one_or_none() if result is not None else result
+
+    async def get_all_users_repo(self) -> list[User]:
+        results = await self.session.execute(
+            select(User)
+        )
+        users = results.scalars().all()
+        if users:
+            return users
+        return []
 
     async def get_user_pass_repo(self, user_id: int) -> str:
         result = await self.session.execute(
@@ -41,10 +72,15 @@ class UserRepository:
         )
         return result.scalar_one_or_none()
 
-    async def upd_user_data_repo(self, user_id: int, user_data: UserData) -> None:
+    async def upd_user_data_repo(self, user_id: int, data: UserData) -> None:
         await self.session.execute(
-            update(User).where(User.id == user_id).values(name=user_data.name, surname=user_data.surname,
-                                                          email=user_data.email, patronym=user_data.patronym, )
+            update(User).where(User.id == user_id).values(name=data.name, surname=data.surname,
+                                                          patronym=data.patronym, email=data.email)
+        )
+
+    async def change_user_role_repo(self, data: ChangeUserRole) -> None:
+        await self.session.execute(
+            update(User).where(User.id == data.id).values(role_id=data.role_id)
         )
 
     async def update_pass_repo(self, user_id: int, password: str) -> None:
@@ -52,9 +88,29 @@ class UserRepository:
             update(User).where(User.id == user_id).values(password=password)
         )
 
-    async def deactivate_user_repo(self, user_id: int):
+    async def remove_admin(self, user_id: int) -> None:
+        await self.session.execute(
+            update(User.is_superuser).where(User.id == user_id).values(is_superuser=False)
+        )
+
+    async def deactivate_user_repo(self, user_id: int) -> None:
         await self.session.execute(
             update(User).where(User.id == user_id).values(is_active=False)
+        )
+
+    async def deactivate_all_users_repo(self) -> None:
+        await self.session.execute(
+            update(User).values(is_active=False)
+        )
+
+    async def restore_user_repo(self, user_id: int) -> None:
+        await self.session.execute(
+            update(User).where(User.id == user_id).values(is_active=True)
+        )
+
+    async def restore_all_users_repo(self) -> None:
+        await self.session.execute(
+            update(User).values(is_active=True)
         )
 
     async def rollback(self) -> None:

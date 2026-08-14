@@ -5,6 +5,7 @@ from pathlib import Path
 from sqlalchemy import select
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
+from src.utils.validators import is_valid_email
 from src.core.database import get_async_db_session
 from src.core.security import hash_password
 from src.models.user import User
@@ -15,8 +16,8 @@ async def create_admin():
     print("CREATE ADMIN")
     print("=" * 50)
 
-    email = input("📧 Email: ").strip()
-    if not email:
+    email = input("Email: ").strip()
+    if not email or is_valid_email(email):
         return
 
     password = getpass.getpass("Password: ").strip()
