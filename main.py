@@ -3,11 +3,12 @@ import logging
 from contextlib import asynccontextmanager
 
 import uvicorn
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 from sqlalchemy.exc import OperationalError
 
 from core.cleanup import cleanup_old_tokens
+from exceptions.system_errors import internal_server_error
 from routers import include_routers
 from src.core.database import migration_check
 from src.core import api_config
@@ -35,6 +36,10 @@ async def handle_db_error():
         status_code=503,
         content={"detail": "Database unavailable"}
     )
+
+@app.exception_handler(Exception)
+async def handle_all_exceptions(request: Request, exc: Exception):
+    internal_server_error(exc)
 
 
 include_routers(app)

@@ -8,6 +8,9 @@ class TokenData(BaseModel):
     expire: datetime
     created: datetime
 
+    class Config:
+        from_attributes = True
+
 
 class FullTokenData(TokenData):
     id: int

@@ -1,6 +1,7 @@
 from functools import wraps
 
-from exceptions.rights_errors import not_authenticated_error, permission_denied_error
+from exceptions.auth_errors import not_authenticated_error
+from exceptions.permission_errors import permission_denied_error
 from src.models.user import User
 
 

@@ -1,4 +1,4 @@
-from pydantic import field_validator, BaseModel
+from pydantic import field_validator, BaseModel, model_validator
 
 from src.core.api_config import MIN_PASS_LENGTH_CHARACTERS
 
@@ -8,6 +8,9 @@ class UserData(BaseModel):
     surname: str
     patronym: str = None
     email: str
+
+    class Config:
+        from_attributes = True
 
 
 class FullUserData(UserData):
@@ -20,8 +23,16 @@ class ChangeUserRole(BaseModel):
     id: int
     role_id: int
 
+
 class RegUserData(UserData):
     password: str
+
+    @field_validator("password")
+    @classmethod
+    def validate_password(cls, v: str) -> str:
+        if len(v) < MIN_PASS_LENGTH_CHARACTERS:
+            raise ValueError(f"Password must be at least {MIN_PASS_LENGTH_CHARACTERS} characters")
+        return v
 
 
 class AuthData(BaseModel):
@@ -42,6 +53,10 @@ class PassChange(BaseModel):
             raise ValueError('Password must contain at least one digit')
         if not any(c.isupper() for c in new_pass):
             raise ValueError('Password must contain at least one uppercase letter')
-        if new_pass == cls.current_password:
-            raise ValueError('Password is same as current password')
         return new_pass
+
+    @model_validator(mode='after')
+    def check_passwords(self) -> 'PassChange':
+        if self.new_password == self.current_password:
+            raise ValueError('New password must be different from current')
+        return self

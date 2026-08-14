@@ -10,7 +10,7 @@ class UserRepository:
     def __init__(self, session: AsyncSession):
         self.session = session
 
-    async def email_exists_repo(self, email: str) -> bool:
+    async def get_user_status_repo(self, email: str) -> bool:
         result = await self.session.execute(
             select(User.is_active).where(User.email == email)
         )
@@ -90,7 +90,7 @@ class UserRepository:
 
     async def remove_admin(self, user_id: int) -> None:
         await self.session.execute(
-            update(User.is_superuser).where(User.id == user_id).values(is_superuser=False)
+            update(User).where(User.id == user_id).values(is_superuser=False)
         )
 
     async def deactivate_user_repo(self, user_id: int) -> None:

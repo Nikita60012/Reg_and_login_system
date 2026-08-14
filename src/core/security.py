@@ -1,8 +1,8 @@
 import jwt
 from passlib.context import CryptContext
 
-from src.exceptions.valid_errors import invalid_token
-from src.exceptions.rights_errors import access_token_expire_error
+from src.exceptions.auth_errors import invalid_token
+from src.exceptions.auth_errors import access_token_expire_error
 from src.core.api_config import JWT_SECRET_KEY, JWT_ALGORITHM, HASH_CRYPT_CONTEXT
 from src.utils.tokens import build_access_token, build_refresh_token
 

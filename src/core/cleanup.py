@@ -3,7 +3,7 @@ import logging
 from datetime import datetime, timezone, timedelta
 
 from src.core.api_config import CLEANUP_DAYS
-from src.exceptions.valid_errors import cleanup_failed
+from src.exceptions.validation_errors import cleanup_failed
 from src.core.database import get_async_db_session
 from src.repositories.token_repository import TokenRepository
 

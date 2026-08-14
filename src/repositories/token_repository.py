@@ -46,13 +46,13 @@ class TokenRepository:
     async def delete_tokens_repo(self, user_id: int = None, token: str = None,
                                  token_id: int = None) -> bool:
         result = None
-        if user_id is not None:
-            result = await self.session.execute(
-                delete(Token).where(Token.user_id == user_id)
-            )
-        elif user_id is not None and token is not None:
+        if user_id is not None and token is not None:
             result = await self.session.execute(
                 delete(Token).where(Token.user_id == user_id, Token.token == token)
+            )
+        elif user_id is not None:
+            result = await self.session.execute(
+                delete(Token).where(Token.user_id == user_id)
             )
         elif token_id is not None:
             result = await self.session.execute(
