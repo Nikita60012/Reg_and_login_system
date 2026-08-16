@@ -2,7 +2,7 @@ import logging
 from typing import Annotated
 from fastapi import APIRouter, Depends, Response
 
-from services.admin_service.token_management_service import TokenManagementService
+from src.services.admin_service.token_management_service import TokenManagementService
 from src.core.permissions import require_permission
 from src.dependencies.auth import get_current_user
 from src.models import User

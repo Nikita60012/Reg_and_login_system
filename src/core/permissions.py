@@ -1,7 +1,7 @@
 from functools import wraps
 
-from exceptions.auth_errors import not_authenticated_error
-from exceptions.permission_errors import permission_denied_error
+from src.exceptions.auth_errors import not_authenticated_error
+from src.exceptions.permission_errors import permission_denied_error, user_blocked
 from src.models.user import User
 
 
@@ -23,6 +23,8 @@ def require_permission(resource: str, action: str):
             user = kwargs.get("current_user")
             if not user:
                 not_authenticated_error()
+            if not user.is_active:
+                user_blocked(user.id)
             if not has_permission(user, resource, action):
                 permission_denied_error(resource, action)
             return await func(*args, **kwargs)

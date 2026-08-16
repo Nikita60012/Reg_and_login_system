@@ -1,18 +1,18 @@
 from fastapi import Depends
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from repositories.permission_repository import PermissionRepository
-from repositories.role_permissions_repository import RolePermissionsRepository
-from repositories.role_repository import RoleRepository
-from services.admin_service.permission_management_service import PermissionManagementService
-from services.admin_service.role_management_service import RoleManagementService
-from services.admin_service.role_permission_service import RolePermissionService
-from services.admin_service.token_management_service import TokenManagementService
-from services.user_management_service import UserManagementService
+from src.repositories.permission_repository import PermissionRepository
+from src.repositories.role_permissions_repository import RolePermissionsRepository
+from src.repositories.role_repository import RoleRepository
+from src.services.admin_service.permission_management_service import PermissionManagementService
+from src.services.admin_service.role_management_service import RoleManagementService
+from src.services.admin_service.role_permission_service import RolePermissionService
+from src.services.admin_service.token_management_service import TokenManagementService
+from src.services.user_management_service import UserManagementService
 from src.core.database import get_async_db_session
 from src.repositories.token_repository import TokenRepository
 from src.repositories.user_repository import UserRepository
-from services.admin_service.admin_management_service import AdminManagementService
+from src.services.admin_service.admin_management_service import AdminManagementService
 from src.services.auth_service import AuthService
 from src.services.account_service import AccountService
 

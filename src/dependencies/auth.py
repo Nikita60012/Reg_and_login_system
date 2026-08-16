@@ -1,7 +1,7 @@
 from typing import Annotated
 from fastapi import Depends, Request
 
-from services.account_service import AccountService
+from src.services.account_service import AccountService
 from src.core.security import access_token_check
 from src.exceptions.auth_errors import access_token_expire_error
 from src.models import User

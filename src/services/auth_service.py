@@ -1,9 +1,9 @@
 from datetime import datetime, timedelta, timezone
 from sqlalchemy.exc import IntegrityError
 
-from exceptions.system_errors import internal_server_error
+from src.exceptions.system_errors import internal_server_error
 from src.core.api_config import REFRESH_TOKEN_EXPIRE_DAYS
-from src.exceptions.conflict_erros import account_can_be_restored
+from src.exceptions.conflict_errors import account_can_be_restored
 from src.exceptions.resource_errors import user_not_found, token_not_found
 from src.exceptions.auth_errors import refresh_token_expire_error
 from src.exceptions.permission_errors import user_blocked

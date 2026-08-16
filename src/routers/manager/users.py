@@ -6,9 +6,9 @@ from src.services.user_management_service import UserManagementService
 from src.core.permissions import require_permission
 from src.dependencies.auth import get_current_user
 from src.models import User
-from schemas.user import RegUserData, ChangeUserRole
+from src.schemas.user import RegUserData, ChangeUserRole
 from src.dependencies.services import get_user_management_service
-from utils.cookies import clear_tokens_cookies
+from src.utils.cookies import clear_tokens_cookies
 
 router = APIRouter(
     prefix="/manager/users",

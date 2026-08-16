@@ -7,9 +7,9 @@ from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 from sqlalchemy.exc import OperationalError
 
-from core.cleanup import cleanup_old_tokens
-from exceptions.system_errors import internal_server_error
-from routers import include_routers
+from src.core.cleanup import cleanup_old_tokens
+from src.exceptions.system_errors import internal_server_error
+from src.routers import include_routers
 from src.core.database import migration_check
 from src.core import api_config
 

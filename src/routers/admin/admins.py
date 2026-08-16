@@ -7,7 +7,7 @@ from src.dependencies.auth import get_current_user
 from src.models import User
 from src.dependencies.services import get_admin_management_service
 from src.schemas.admin import RegAdminData
-from services.admin_service.admin_management_service import AdminManagementService
+from src.services.admin_service.admin_management_service import AdminManagementService
 
 router = APIRouter(
     prefix="/admin/admins",

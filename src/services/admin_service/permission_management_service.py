@@ -1,6 +1,6 @@
 from sqlalchemy.exc import IntegrityError
 
-from exceptions.system_errors import internal_server_error
+from src.exceptions.system_errors import internal_server_error
 from src.exceptions.resource_errors import resource_not_found, resources_not_found
 from src.exceptions.validation_errors import permission_already_exists
 from src.repositories.permission_repository import PermissionRepository
@@ -55,9 +55,9 @@ class PermissionManagementService:
             await self.permission_repo.rollback()
             internal_server_error(e)
 
-    async def delete_permission(self, user_id: int) -> None:
+    async def delete_permission(self, perm_id: int) -> None:
         try:
-            if await self.permission_repo.delete_permission_repo(user_id):
+            if await self.permission_repo.delete_permission_repo(perm_id=perm_id):
                 resource_not_found("Permission")
             await self.permission_repo.commit()
         except Exception as e:

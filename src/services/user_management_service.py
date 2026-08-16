@@ -1,9 +1,9 @@
 from sqlalchemy.exc import IntegrityError
 
-from exceptions.system_errors import internal_server_error
+from src.exceptions.system_errors import internal_server_error
 from src.core.security import hash_password
 from src.exceptions.validation_errors import invalid_email, user_already_exists
-from src.exceptions.conflict_erros import account_can_be_restored
+from src.exceptions.conflict_errors import account_can_be_restored
 from src.exceptions.resource_errors import user_not_found, users_not_found
 from src.repositories.token_repository import TokenRepository
 from src.repositories.user_repository import UserRepository

@@ -2,7 +2,7 @@ import logging
 from typing import Annotated
 from fastapi import APIRouter, Depends, Body
 
-from services.admin_service.role_permission_service import RolePermissionService
+from src.services.admin_service.role_permission_service import RolePermissionService
 from src.schemas.role_permissions import RolePermissionData, RolePermissionsData, RolesPermissionData
 from src.core.permissions import require_permission
 from src.dependencies.auth import get_current_user

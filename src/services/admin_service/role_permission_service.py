@@ -1,6 +1,6 @@
 from sqlalchemy.exc import IntegrityError
 
-from exceptions.system_errors import internal_server_error
+from src.exceptions.system_errors import internal_server_error
 from src.exceptions.validation_errors import some_permissions_not_found, one_permission_not_found, some_roles_not_found, \
     role_permission_connection_already_exists
 from src.exceptions.resource_errors import resource_not_found, resources_not_found
@@ -22,7 +22,7 @@ class RolePermissionService:
             if await self.role_repo.get_role_repo(role_id=data.role_id) is None:
                 resource_not_found("Role", data.role_id)
             if await self.permission_repo.get_permission_repo(perm_id=data.perm_id) is None:
-                resource_not_found("Permission", data.perm_id)
+                resource_not_found("Permission", data.permission_id)
             await self.role_permissions_repo.connect_repo(data.role_id, data.permission_id)
             await self.role_permissions_repo.commit()
         except IntegrityError:

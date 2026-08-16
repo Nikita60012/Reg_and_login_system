@@ -1,6 +1,6 @@
 from sqlalchemy.exc import IntegrityError
 
-from exceptions.system_errors import internal_server_error
+from src.exceptions.system_errors import internal_server_error
 from src.exceptions.resource_errors import resource_not_found, resources_not_found
 from src.exceptions.validation_errors import role_already_exists
 from src.schemas.role import RoleData, FullRoleData

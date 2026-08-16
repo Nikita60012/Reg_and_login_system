@@ -1,6 +1,6 @@
 from datetime import datetime, timedelta, timezone
 
-from exceptions.system_errors import internal_server_error
+from src.exceptions.system_errors import internal_server_error
 from src.models import User
 from src.schemas.token import TokenData
 from src.schemas.user import AuthData

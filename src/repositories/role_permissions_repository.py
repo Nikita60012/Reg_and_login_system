@@ -54,6 +54,12 @@ class RolePermissionsRepository:
             return role_permissions
         return []
 
+    async def disconnect_all_role_permission_repo(self) -> bool:
+        result = await self.session.execute(
+            delete(RolePermission)
+        )
+        return result.rowcount == 0
+
     async def commit(self) -> None:
         await self.session.commit()
 

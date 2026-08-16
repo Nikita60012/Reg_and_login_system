@@ -1,4 +1,4 @@
-from exceptions.system_errors import internal_server_error
+from src.exceptions.system_errors import internal_server_error
 from src.exceptions.resource_errors import token_not_found, tokens_not_found
 from src.schemas.token import FullTokenData
 from src.repositories.token_repository import TokenRepository

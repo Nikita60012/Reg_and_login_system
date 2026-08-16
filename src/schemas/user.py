@@ -26,13 +26,24 @@ class ChangeUserRole(BaseModel):
 
 class RegUserData(UserData):
     password: str
+    password_confirm: str
 
-    @field_validator("password")
+    @field_validator(["password"])
     @classmethod
-    def validate_password(cls, v: str) -> str:
-        if len(v) < MIN_PASS_LENGTH_CHARACTERS:
-            raise ValueError(f"Password must be at least {MIN_PASS_LENGTH_CHARACTERS} characters")
-        return v
+    def validate_password(cls, new_pass: str) -> str:
+        if len(new_pass) < MIN_PASS_LENGTH_CHARACTERS:
+            raise ValueError('Password must be at least 8 characters')
+        if not any(c.isdigit() for c in new_pass):
+            raise ValueError('Password must contain at least one digit')
+        if not any(c.isupper() for c in new_pass):
+            raise ValueError('Password must contain at least one uppercase letter')
+        return new_pass
+
+    @model_validator(mode='after')
+    def check_passwords(self) -> 'RegUserData':
+        if self.password != self.password_confirm:
+            raise ValueError('Passwords must match')
+        return self
 
 
 class AuthData(BaseModel):
