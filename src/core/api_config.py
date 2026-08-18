@@ -4,6 +4,9 @@ import os
 load_dotenv()
 
 PROJECT_NAME = os.getenv("PROJECT_NAME")
+HOST = os.getenv("HOST")
+PORT = int(os.getenv("PORT"))
+
 HASH_CRYPT_CONTEXT = os.getenv("HASH_CRYPT_CONTEXT")
 CLEANUP_DAYS = os.getenv("CLEANUP_DAYS")
 MIN_PASS_LENGTH_CHARACTERS = int(os.getenv("MIN_PASS_LENGTH_CHARACTERS", "8"))

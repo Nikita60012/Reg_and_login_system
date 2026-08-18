@@ -7,6 +7,7 @@ from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 from sqlalchemy.exc import OperationalError
 
+from src.core.api_config import HOST, PORT
 from src.core.cleanup import cleanup_old_tokens
 from src.exceptions.system_errors import internal_server_error
 from src.routers import include_routers
@@ -46,4 +47,4 @@ include_routers(app)
 
 if __name__ == '__main__':
     migration_check()
-    uvicorn.run("main:app", host="0.0.0.0", port=8000, reload=True)
+    uvicorn.run("main:app", host=HOST, port=PORT, reload=True)
