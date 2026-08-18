@@ -1,6 +1,6 @@
 import logging
 from typing import Annotated
-from fastapi import APIRouter, Depends, Response
+from fastapi import APIRouter, Depends, Response, Query
 
 from src.services.admin_service.token_management_service import TokenManagementService
 from src.core.permissions import require_permission
@@ -42,16 +42,17 @@ async def delete_token(token_id: int, current_user: Annotated[User, Depends(get_
     return {"message": "Token deleted"}
 
 
-@router.delete("/{token_ids}")
+@router.delete("/")
 @require_permission("token", "delete")
-async def delete_tokens(token_ids: list[int], current_user: Annotated[User, Depends(get_current_user)],
+async def delete_tokens(token_ids: Annotated[list[int], Query(description="Список ID токенов для удаления")],
+                        current_user: Annotated[User, Depends(get_current_user)],
                         service: Annotated[TokenManagementService, Depends(get_token_management_service)]) -> dict:
     await service.delete_tokens(token_ids)
     logging.info(f"Admin: {current_user.id} delete tokens {token_ids}")
     return {"message": "Tokens deleted"}
 
 
-@router.delete("/")
+@router.delete("/all")
 @require_permission("token", "delete")
 async def delete_all_tokens(response: Response, current_user: Annotated[User, Depends(get_current_user)],
                             service: Annotated[TokenManagementService, Depends(get_token_management_service)]) -> dict:

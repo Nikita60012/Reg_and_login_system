@@ -6,7 +6,7 @@ load_dotenv()
 PROJECT_NAME = os.getenv("PROJECT_NAME")
 HASH_CRYPT_CONTEXT = os.getenv("HASH_CRYPT_CONTEXT")
 CLEANUP_DAYS = os.getenv("CLEANUP_DAYS")
-MIN_PASS_LENGTH_CHARACTERS = os.getenv("MIN_PASS_LENGTH_CHARACTERS")
+MIN_PASS_LENGTH_CHARACTERS = int(os.getenv("MIN_PASS_LENGTH_CHARACTERS", "8"))
 
 JWT_SECRET_KEY = os.getenv("JWT_SECRET_KEY")
 if JWT_SECRET_KEY in [None, "", "change_me_in_production_use_secrets_token_hex_32"]:

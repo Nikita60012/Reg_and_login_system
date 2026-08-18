@@ -1,3 +1,5 @@
+from typing import Optional
+
 from pydantic import field_validator, BaseModel, model_validator
 
 from src.core.api_config import MIN_PASS_LENGTH_CHARACTERS
@@ -6,7 +8,7 @@ from src.core.api_config import MIN_PASS_LENGTH_CHARACTERS
 class UserData(BaseModel):
     name: str
     surname: str
-    patronym: str = None
+    patronym: Optional[str] = None
     email: str
 
     class Config:
@@ -15,9 +17,11 @@ class UserData(BaseModel):
 
 class FullUserData(UserData):
     id: int
+    patronym: Optional[str] = None
     is_active: bool
     is_superuser: bool
-    role_id: int
+    role_id: Optional[int] = None
+
 
 class ChangeUserRole(BaseModel):
     id: int
@@ -28,7 +32,7 @@ class RegUserData(UserData):
     password: str
     password_confirm: str
 
-    @field_validator(["password"])
+    @field_validator('password')
     @classmethod
     def validate_password(cls, new_pass: str) -> str:
         if len(new_pass) < MIN_PASS_LENGTH_CHARACTERS:
@@ -55,7 +59,7 @@ class PassChange(BaseModel):
     current_password: str
     new_password: str
 
-    @field_validator(["new_password"])
+    @field_validator('new_password')
     @classmethod
     def validate_password(cls, new_pass: str) -> str:
         if len(new_pass) < MIN_PASS_LENGTH_CHARACTERS:

@@ -1,4 +1,4 @@
-from sqlalchemy.exc import IntegrityError
+from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 
 from src.exceptions.system_errors import internal_server_error
 from src.exceptions.resource_errors import resource_not_found, resources_not_found
@@ -20,7 +20,7 @@ class PermissionManagementService:
         except IntegrityError:
             await self.permission_repo.rollback()
             permission_already_exists(name=data.name)
-        except Exception as e:
+        except SQLAlchemyError as e:
             await self.permission_repo.rollback()
             internal_server_error(e)
 
@@ -30,7 +30,7 @@ class PermissionManagementService:
             if result is None:
                 resource_not_found("Permission", perm_id)
             return {"permission": FullPermissionData.model_validate(result)}
-        except Exception as e:
+        except SQLAlchemyError as e:
             await self.permission_repo.rollback()
             internal_server_error(e)
 
@@ -41,7 +41,7 @@ class PermissionManagementService:
                 resources_not_found("Permissions")
             return {"permissions": [FullPermissionData.model_validate(permission)
                                     for permission in results]}
-        except Exception as e:
+        except SQLAlchemyError as e:
             await self.permission_repo.rollback()
             internal_server_error(e)
 
@@ -51,7 +51,7 @@ class PermissionManagementService:
                 resource_not_found("Permission", perm_id)
             await self.permission_repo.update_permission_repo(perm_id=perm_id, data=data)
             await self.permission_repo.commit()
-        except Exception as e:
+        except SQLAlchemyError as e:
             await self.permission_repo.rollback()
             internal_server_error(e)
 
@@ -60,7 +60,7 @@ class PermissionManagementService:
             if await self.permission_repo.delete_permission_repo(perm_id=perm_id):
                 resource_not_found("Permission")
             await self.permission_repo.commit()
-        except Exception as e:
+        except SQLAlchemyError as e:
             await self.permission_repo.rollback()
             internal_server_error(e)
 
@@ -69,7 +69,7 @@ class PermissionManagementService:
             if await self.permission_repo.delete_permissions_repo(perm_ids=permissions_ids):
                 resources_not_found("Permissions")
             await self.permission_repo.commit()
-        except Exception as e:
+        except SQLAlchemyError as e:
             await self.permission_repo.rollback()
             internal_server_error(e)
 
@@ -78,6 +78,6 @@ class PermissionManagementService:
             if await self.permission_repo.delete_all_permissions_repo():
                 resources_not_found("Permissions")
             await self.permission_repo.commit()
-        except Exception as e:
+        except SQLAlchemyError as e:
             await self.permission_repo.rollback()
             internal_server_error(e)

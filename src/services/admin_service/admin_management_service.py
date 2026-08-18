@@ -1,4 +1,4 @@
-from sqlalchemy.exc import IntegrityError
+from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 
 from src.exceptions.system_errors import internal_server_error
 from src.exceptions.resource_errors import users_not_found
@@ -31,7 +31,7 @@ class AdminManagementService:
         except IntegrityError:
             await self.user_repo.rollback()
             user_already_exists(email=data.email)
-        except Exception as e:
+        except SQLAlchemyError as e:
             await self.user_repo.rollback()
             internal_server_error(e)
 
@@ -41,7 +41,7 @@ class AdminManagementService:
                 user_not_found()
             await self.user_repo.make_admin_repo(user_id)
             await self.user_repo.commit()
-        except Exception as e:
+        except SQLAlchemyError as e:
             await self.user_repo.rollback()
             internal_server_error(e)
 
@@ -52,7 +52,7 @@ class AdminManagementService:
                 users_not_found()
             return {"admins": [FullUserData.model_validate(admin)
                                for admin in results]}
-        except Exception as e:
+        except SQLAlchemyError as e:
             await self.user_repo.rollback()
             internal_server_error(e)
 
@@ -62,6 +62,6 @@ class AdminManagementService:
                 user_not_found()
             await self.user_repo.remove_admin(user_id)
             await self.user_repo.commit()
-        except Exception as e:
+        except SQLAlchemyError as e:
             await self.user_repo.rollback()
             internal_server_error(e)

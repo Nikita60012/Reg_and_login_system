@@ -26,6 +26,7 @@ async def registration(data: Annotated[RegUserData, Body()],
 @router.post("/login")
 async def login(data: Annotated[AuthData, Body()], response: Response,
                 service: Annotated[AuthService, Depends(get_auth_service)]) -> dict:
+    clear_tokens_cookies(response)
     result = await service.login_user(data=data)
     set_cookie(response, result['access_token'], result['refresh_token'])
     logging.info(f"User: {result['user_id']} logged in")

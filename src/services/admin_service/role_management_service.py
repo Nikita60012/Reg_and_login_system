@@ -1,4 +1,4 @@
-from sqlalchemy.exc import IntegrityError
+from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 
 from src.exceptions.system_errors import internal_server_error
 from src.exceptions.resource_errors import resource_not_found, resources_not_found
@@ -20,7 +20,7 @@ class RoleManagementService:
         except IntegrityError:
             await self.role_repo.rollback()
             role_already_exists(name=data.name)
-        except Exception as e:
+        except SQLAlchemyError as e:
             await self.role_repo.rollback()
             internal_server_error(e)
 
@@ -30,7 +30,7 @@ class RoleManagementService:
             if result is None:
                 resource_not_found("Role", role_id)
             return {"role": FullRoleData.model_validate(result)}
-        except Exception as e:
+        except SQLAlchemyError as e:
             await self.role_repo.rollback()
             internal_server_error(e)
 
@@ -41,7 +41,7 @@ class RoleManagementService:
                 resources_not_found("Roles")
             return {"roles": [FullRoleData.model_validate(role)
                               for role in results]}
-        except Exception as e:
+        except SQLAlchemyError as e:
             await self.role_repo.rollback()
             internal_server_error(e)
 
@@ -51,7 +51,7 @@ class RoleManagementService:
                 resource_not_found("Role", role_id)
             await self.role_repo.update_role_repo(role_id=role_id, role=data)
             await self.role_repo.commit()
-        except Exception as e:
+        except SQLAlchemyError as e:
             await self.role_repo.rollback()
             internal_server_error(e)
 
@@ -60,7 +60,7 @@ class RoleManagementService:
             if await self.role_repo.delete_role_repo(role_id):
                 resource_not_found("Role", role_id)
             await self.role_repo.commit()
-        except Exception as e:
+        except SQLAlchemyError as e:
             await self.role_repo.rollback()
             internal_server_error(e)
 
@@ -69,7 +69,7 @@ class RoleManagementService:
             if await self.role_repo.delete_roles_repo(role_ids):
                 resources_not_found("Roles")
             await self.role_repo.commit()
-        except Exception as e:
+        except SQLAlchemyError as e:
             await self.role_repo.rollback()
             internal_server_error(e)
 
@@ -78,6 +78,6 @@ class RoleManagementService:
             if await self.role_repo.delete_all_roles_repo():
                 resources_not_found("Roles")
             await self.role_repo.commit()
-        except Exception as e:
+        except SQLAlchemyError as e:
             await self.role_repo.rollback()
             internal_server_error(e)

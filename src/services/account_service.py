@@ -1,4 +1,5 @@
 from datetime import datetime, timedelta, timezone
+from sqlalchemy.exc import SQLAlchemyError
 
 from src.exceptions.system_errors import internal_server_error
 from src.models import User
@@ -23,11 +24,11 @@ class AccountService:
 
     async def get_user_profile(self, user_id: int) -> User:
         try:
-            result = await self.user_repo.get_user_repo(user_id=user_id)
+            result = await self.user_repo.get_user_with_role_and_permissions(user_id=user_id)
             if result is None:
                 user_not_found()
             return result
-        except Exception as e:
+        except SQLAlchemyError as e:
             await self.user_repo.rollback()
             internal_server_error(e)
 
@@ -35,7 +36,7 @@ class AccountService:
         try:
             await self.user_repo.upd_user_data_repo(user_id=user_id, data=data)
             await self.user_repo.commit()
-        except Exception as e:
+        except SQLAlchemyError as e:
             await self.user_repo.rollback()
             internal_server_error(e)
 
@@ -47,7 +48,7 @@ class AccountService:
             await self.user_repo.update_pass_repo(user_id=user.id, password=hashed_pass)
             await self.token_repo.delete_tokens_repo(user_id=user.id)
             await self.user_repo.commit()
-        except Exception as e:
+        except SQLAlchemyError as e:
             await self.user_repo.rollback()
             internal_server_error(e)
 
@@ -56,7 +57,7 @@ class AccountService:
             await self.user_repo.deactivate_user_repo(user_id=user_id)
             await self.token_repo.delete_tokens_repo(user_id=user_id)
             await self.user_repo.commit()
-        except Exception as e:
+        except SQLAlchemyError as e:
             await self.user_repo.rollback()
             internal_server_error(e)
 
@@ -72,11 +73,11 @@ class AccountService:
                 user_id=user.id,
                 token=refresh_token,
                 expire=datetime.now(timezone.utc) + timedelta(days=REFRESH_TOKEN_EXPIRE_DAYS),
-                created=datetime.now()
+                created=datetime.now(timezone.utc)
             ))
             await self.user_repo.commit()
             return {"user_id": user.id, "access_token": access_token, "refresh_token": refresh_token}
-        except Exception as e:
+        except SQLAlchemyError as e:
             await self.user_repo.rollback()
             internal_server_error(e)
 
@@ -92,10 +93,10 @@ class AccountService:
             await self.token_repo.create_token_repo(TokenData(
                 user_id=user_id,
                 token=refresh_token,
-                expire=datetime.now() + timedelta(days=REFRESH_TOKEN_EXPIRE_DAYS),
-                created=datetime.now()))
+                expire=datetime.now(timezone.utc) + timedelta(days=REFRESH_TOKEN_EXPIRE_DAYS),
+                created=datetime.now(timezone.utc)))
             await self.token_repo.commit()
             return {"user_id": user_id, "access_token": access_token, "refresh_token": refresh_token}
-        except Exception as e:
+        except SQLAlchemyError as e:
             await self.token_repo.rollback()
             internal_server_error(e)

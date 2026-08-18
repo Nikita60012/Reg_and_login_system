@@ -1,3 +1,5 @@
+from sqlalchemy.exc import SQLAlchemyError
+
 from src.exceptions.system_errors import internal_server_error
 from src.exceptions.resource_errors import token_not_found, tokens_not_found
 from src.schemas.token import FullTokenData
@@ -14,7 +16,7 @@ class TokenManagementService:
             if result is None:
                 token_not_found()
             return {"token": FullTokenData.model_validate(result)}
-        except Exception as e:
+        except SQLAlchemyError as e:
             await self.token_repo.rollback()
             internal_server_error(e)
 
@@ -25,7 +27,7 @@ class TokenManagementService:
                 tokens_not_found()
             return {"tokens": [FullTokenData.model_validate(token)
                                for token in tokens]}
-        except Exception as e:
+        except SQLAlchemyError as e:
             await self.token_repo.rollback()
             internal_server_error(e)
 
@@ -34,7 +36,7 @@ class TokenManagementService:
             if await self.token_repo.delete_tokens_repo(token_id=token_id):
                 token_not_found()
             await self.token_repo.commit()
-        except Exception as e:
+        except SQLAlchemyError as e:
             await self.token_repo.rollback()
             internal_server_error(e)
 
@@ -43,7 +45,7 @@ class TokenManagementService:
             if await self.token_repo.delete_tokens_by_ids_repo(token_ids):
                 tokens_not_found()
             await self.token_repo.commit()
-        except Exception as e:
+        except SQLAlchemyError as e:
             await self.token_repo.rollback()
             internal_server_error(e)
 
@@ -52,6 +54,6 @@ class TokenManagementService:
             if await self.token_repo.delete_all_tokens_repo():
                 tokens_not_found()
             await self.token_repo.commit()
-        except Exception as e:
+        except SQLAlchemyError as e:
             await self.token_repo.rollback()
             internal_server_error(e)

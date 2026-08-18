@@ -43,6 +43,17 @@ async def get_all_users(current_user: Annotated[User, Depends(get_current_user)]
     logging.info(f"User: {current_user.id} get users list")
     return result
 
+
+@router.put("/change_role")
+@require_permission("user", "change_role")
+async def change_user_role(data: Annotated[ChangeUserRole, Body()],
+                           current_user: Annotated[User, Depends(get_current_user)],
+                           service: Annotated[UserManagementService, Depends(get_user_management_service)]) -> dict:
+    await service.change_user_role(data)
+    logging.info(f"User: {current_user.id} change user:{data.id} role to {data.role_id}")
+    return {"message": "Role changed"}
+
+
 @router.put("/{user_id}")
 @require_permission("user", "restore")
 async def restore_user(user_id: int, current_user: Annotated[User, Depends(get_current_user)],
@@ -50,6 +61,7 @@ async def restore_user(user_id: int, current_user: Annotated[User, Depends(get_c
     await service.restore_user(user_id)
     logging.info(f"User: {current_user.id} restore user: {user_id}")
     return {"message": "User restored"}
+
 
 @router.put("/")
 @require_permission("user", "restore")
@@ -77,13 +89,3 @@ async def deactivate_all_users(response: Response, current_user: Annotated[User,
     logging.info(f"User: {current_user.id} deactivate all users")
     clear_tokens_cookies(response)
     return {"message": "Users deactivated"}
-
-
-@router.put("/change_role")
-@require_permission("user", "change_role")
-async def change_user_role(data: Annotated[ChangeUserRole, Body()],
-                           current_user: Annotated[User, Depends(get_current_user)],
-                           service: Annotated[UserManagementService, Depends(get_user_management_service)]) -> dict:
-    await service.change_user_role(data)
-    logging.info(f"User: {current_user.id} change user:{data.id} role to {data.role}")
-    return {"message": "Role changed"}

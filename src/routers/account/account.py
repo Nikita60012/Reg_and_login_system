@@ -1,7 +1,6 @@
 import logging
 from typing import Annotated
-from fastapi import APIRouter, Depends, Response, Request
-from fastapi.params import Body
+from fastapi import APIRouter, Depends, Response, Request, Body
 
 from src.dependencies.auth import get_current_user
 from src.models import User
@@ -52,7 +51,7 @@ async def deactivate_user(response: Response,
 
 @router.put("/restore")
 async def restore_user(data: Annotated[AuthData, Body()], response: Response,
-                       service: Annotated[AccountService, Depends(get_account_service())]) -> dict:
+                       service: Annotated[AccountService, Depends(get_account_service)]) -> dict:
     result = await service.restore_user(data)
     clear_tokens_cookies(response)
     set_cookie(response, result["access_token"], result["refresh_token"])

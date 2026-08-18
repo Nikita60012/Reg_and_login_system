@@ -1,6 +1,8 @@
 from sqlalchemy import select, insert, update
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import selectinload
 
+from src.models import Role
 from src.schemas.admin import RegAdminData
 from src.models import User
 from src.schemas.user import RegUserData, UserData, ChangeUserRole
@@ -44,6 +46,16 @@ class UserRepository:
         if admins:
             return admins
         return []
+
+    async def get_user_with_role_and_permissions(self, user_id: int) -> User:
+        result = await self.session.execute(
+            select(User)
+            .where(User.id == user_id)
+            .options(
+                selectinload(User.role).selectinload(Role.permissions)
+            )
+        )
+        return result.scalar_one_or_none()
 
     async def get_user_repo(self, user_id: int = None, email: str = None) -> User:
         result = None

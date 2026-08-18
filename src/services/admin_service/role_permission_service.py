@@ -1,4 +1,4 @@
-from sqlalchemy.exc import IntegrityError
+from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 
 from src.exceptions.system_errors import internal_server_error
 from src.exceptions.validation_errors import some_permissions_not_found, one_permission_not_found, some_roles_not_found, \
@@ -21,14 +21,14 @@ class RolePermissionService:
         try:
             if await self.role_repo.get_role_repo(role_id=data.role_id) is None:
                 resource_not_found("Role", data.role_id)
-            if await self.permission_repo.get_permission_repo(perm_id=data.perm_id) is None:
+            if await self.permission_repo.get_permission_repo(perm_id=data.permission_id) is None:
                 resource_not_found("Permission", data.permission_id)
             await self.role_permissions_repo.connect_repo(data.role_id, data.permission_id)
             await self.role_permissions_repo.commit()
         except IntegrityError:
             await self.role_permissions_repo.rollback()
             role_permission_connection_already_exists(data.role_id, data.permission_id)
-        except Exception as e:
+        except SQLAlchemyError as e:
             await self.role_permissions_repo.rollback()
             internal_server_error(e)
 
@@ -48,7 +48,7 @@ class RolePermissionService:
         except IntegrityError:
             await self.role_permissions_repo.rollback()
             role_permission_connection_already_exists(data.role_id, data.permission_id)
-        except Exception as e:
+        except SQLAlchemyError as e:
             await self.role_permissions_repo.rollback()
             internal_server_error(e)
 
@@ -68,7 +68,7 @@ class RolePermissionService:
         except IntegrityError:
             await self.role_permissions_repo.rollback()
             role_permission_connection_already_exists(data.role_id, data.permission_id)
-        except Exception as e:
+        except SQLAlchemyError as e:
             await self.role_permissions_repo.rollback()
             internal_server_error(e)
 
@@ -82,7 +82,7 @@ class RolePermissionService:
             return {"role_id": role_id,
                     "permissions": [role_permission.permission_id
                                     for role_permission in results]}
-        except Exception as e:
+        except SQLAlchemyError as e:
             await self.role_permissions_repo.rollback()
             internal_server_error(e)
 
@@ -95,7 +95,7 @@ class RolePermissionService:
                 resources_not_found("Roles")
             return {"role_id": [role_permission.role_id for role_permission in roles_permission],
                     "permissions": permission_id}
-        except Exception as e:
+        except SQLAlchemyError as e:
             await self.role_permissions_repo.rollback()
             internal_server_error(e)
 
@@ -107,7 +107,7 @@ class RolePermissionService:
             return {"roles_permissions": [{"role_id": role_permission.role_id,
                                            "permission_id": role_permission.permission_id}
                                           for role_permission in roles_permissions]}
-        except Exception as e:
+        except SQLAlchemyError as e:
             await self.role_permissions_repo.rollback()
             internal_server_error(e)
 
@@ -117,7 +117,7 @@ class RolePermissionService:
                 resource_not_found("Role or Permission",
                                    f"role: {data.role_id}, permission: {data.permission_id}")
             await self.role_permissions_repo.commit()
-        except Exception as e:
+        except SQLAlchemyError as e:
             await self.role_permissions_repo.rollback()
             internal_server_error(e)
 
@@ -126,7 +126,7 @@ class RolePermissionService:
             if await self.role_permissions_repo.disconnect_repo(data.role_id, data.permission_ids):
                 resources_not_found("Role or Permissions")
             await self.role_permissions_repo.commit()
-        except Exception as e:
+        except SQLAlchemyError as e:
             await self.role_permissions_repo.rollback()
             internal_server_error(e)
 
@@ -135,7 +135,7 @@ class RolePermissionService:
             if await self.role_permissions_repo.disconnect_repo(data.role_ids, data.permission_id):
                 resources_not_found("Roles or Permission")
             await self.role_permissions_repo.commit()
-        except Exception as e:
+        except SQLAlchemyError as e:
             await self.role_permissions_repo.rollback()
             internal_server_error(e)
 
@@ -144,6 +144,6 @@ class RolePermissionService:
             if await self.role_permissions_repo.disconnect_all_role_permission_repo():
                 resources_not_found("Roles or Permissions")
             await self.role_permissions_repo.commit()
-        except Exception as e:
+        except SQLAlchemyError as e:
             await self.role_permissions_repo.rollback()
             internal_server_error(e)

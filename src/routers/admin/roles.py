@@ -1,6 +1,6 @@
 import logging
 from typing import Annotated
-from fastapi import APIRouter, Depends, Body
+from fastapi import APIRouter, Depends, Body, Query
 
 from src.services.admin_service.role_management_service import RoleManagementService
 from src.core.permissions import require_permission
@@ -61,16 +61,17 @@ async def delete_role(role_id: int, current_user: Annotated[User, Depends(get_cu
     return {"message": "Role deleted"}
 
 
-@router.delete("/{role_ids}")
+@router.delete("/")
 @require_permission("role", "delete")
-async def delete_roles(role_ids: list[int], current_user: Annotated[User, Depends(get_current_user)],
+async def delete_roles(role_ids: Annotated[list[int], Query(description="Список ID ролей для удаления")],
+                       current_user: Annotated[User, Depends(get_current_user)],
                        service: RoleManagementService = Depends(get_role_management_service)) -> dict:
     await service.delete_roles(role_ids)
     logging.info(f"Admin: {current_user.id} deleted roles: {role_ids}")
     return {"message": "Roles deleted"}
 
 
-@router.delete("/")
+@router.delete("/all")
 @require_permission("role", "delete")
 async def delete_all_roles(current_user: Annotated[User, Depends(get_current_user)],
                            service: RoleManagementService = Depends(get_role_management_service)) -> dict:

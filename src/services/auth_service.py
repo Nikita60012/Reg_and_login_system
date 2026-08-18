@@ -1,5 +1,5 @@
 from datetime import datetime, timedelta, timezone
-from sqlalchemy.exc import IntegrityError
+from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 
 from src.exceptions.system_errors import internal_server_error
 from src.core.api_config import REFRESH_TOKEN_EXPIRE_DAYS
@@ -39,8 +39,8 @@ class AuthService:
             await self.token_repo.create_token_repo(TokenData(
                 user_id=user_id,
                 token=refresh_token,
-                expire=datetime.now() + timedelta(days=REFRESH_TOKEN_EXPIRE_DAYS),
-                created=datetime.now()
+                expire=datetime.now(timezone.utc) + timedelta(days=REFRESH_TOKEN_EXPIRE_DAYS),
+                created=datetime.now(timezone.utc)
             ))
             await self.user_repo.commit()
             return {
@@ -51,7 +51,7 @@ class AuthService:
         except IntegrityError:
             await self.user_repo.rollback()
             user_already_exists(email=data.email)
-        except Exception as e:
+        except SQLAlchemyError as e:
             await self.user_repo.rollback()
             internal_server_error(e)
 
@@ -69,7 +69,7 @@ class AuthService:
                 user_id=user.id,
                 token=refresh_token,
                 expire=datetime.now(timezone.utc) + timedelta(days=REFRESH_TOKEN_EXPIRE_DAYS),
-                created=datetime.now()
+                created=datetime.now(timezone.utc)
             ))
             await self.token_repo.commit()
             return {
@@ -77,7 +77,7 @@ class AuthService:
                 "access_token": access_token,
                 "refresh_token": refresh_token
             }
-        except Exception as e:
+        except SQLAlchemyError as e:
             await self.token_repo.rollback()
             internal_server_error(e)
 
@@ -92,6 +92,6 @@ class AuthService:
                 token_not_found()
             await self.token_repo.commit()
             return {"user_id": user_id}
-        except Exception as e:
+        except SQLAlchemyError as e:
             await self.token_repo.rollback()
             internal_server_error(e)

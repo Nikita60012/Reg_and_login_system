@@ -1,4 +1,4 @@
-from sqlalchemy.exc import IntegrityError
+from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 
 from src.exceptions.system_errors import internal_server_error
 from src.core.security import hash_password
@@ -32,7 +32,7 @@ class UserManagementService:
         except IntegrityError:
             await self.user_repo.rollback()
             user_already_exists(email=data.email)
-        except Exception as e:
+        except SQLAlchemyError as e:
             await self.user_repo.rollback()
             internal_server_error(e)
 
@@ -42,7 +42,7 @@ class UserManagementService:
             if result is None:
                 user_not_found()
             return {"user": FullUserData.model_validate(result)}
-        except Exception as e:
+        except SQLAlchemyError as e:
             await self.user_repo.rollback()
             internal_server_error(e)
 
@@ -52,7 +52,7 @@ class UserManagementService:
             if not results:
                 users_not_found()
             return {"users": [FullUserData.model_validate(user) for user in results]}
-        except Exception as e:
+        except SQLAlchemyError as e:
             await self.user_repo.rollback()
             internal_server_error(e)
 
@@ -62,7 +62,7 @@ class UserManagementService:
                 user_not_found()
             await self.user_repo.change_user_role_repo(data=data)
             await self.user_repo.commit()
-        except Exception as e:
+        except SQLAlchemyError as e:
             await self.user_repo.rollback()
             internal_server_error(e)
 
@@ -72,7 +72,7 @@ class UserManagementService:
                 user_not_found()
             await self.user_repo.restore_user_repo(user_id=user_id)
             await self.user_repo.commit()
-        except Exception as e:
+        except SQLAlchemyError as e:
             await self.user_repo.rollback()
             internal_server_error(e)
 
@@ -80,7 +80,7 @@ class UserManagementService:
         try:
             await self.user_repo.restore_all_users_repo()
             await self.user_repo.commit()
-        except Exception as e:
+        except SQLAlchemyError as e:
             await self.user_repo.rollback()
             internal_server_error(e)
 
@@ -91,7 +91,7 @@ class UserManagementService:
             await self.user_repo.deactivate_user_repo(user_id)
             await self.token_repo.delete_tokens_repo(user_id=user_id)
             await self.user_repo.commit()
-        except Exception as e:
+        except SQLAlchemyError as e:
             await self.user_repo.rollback()
             internal_server_error(e)
 
@@ -100,6 +100,6 @@ class UserManagementService:
             await self.user_repo.deactivate_all_users_repo()
             await self.token_repo.delete_all_tokens_repo()
             await self.user_repo.commit()
-        except Exception as e:
+        except SQLAlchemyError as e:
             await self.user_repo.rollback()
             internal_server_error(e)

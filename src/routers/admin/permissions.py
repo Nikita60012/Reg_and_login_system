@@ -1,6 +1,6 @@
 import logging
 from typing import Annotated
-from fastapi import APIRouter, Depends, Body
+from fastapi import APIRouter, Depends, Body, Query
 
 from src.services.admin_service.permission_management_service import PermissionManagementService
 from src.core.permissions import require_permission
@@ -19,7 +19,7 @@ async def create_permission(data: Annotated[PermissionData, Body()],
                             current_user: Annotated[User, Depends(get_current_user)],
                             service: Annotated[PermissionManagementService,
                             Depends(get_permission_management_service)]) -> dict:
-    await service.create_permission(current_user)
+    await service.create_permission(data=data)
     logging.info(f"Admin: {current_user.id} created a permission: {data.name}")
     return {"message": "Permission created"}
 
@@ -65,9 +65,10 @@ async def delete_permission(perm_id: int, current_user: Annotated[User, Depends(
     return {"message": "Permission deleted"}
 
 
-@router.delete("/{perm_ids}")
+@router.delete("/")
 @require_permission("permission", "delete")
-async def delete_permissions(perm_ids: list[int], current_user: Annotated[User, Depends(get_current_user)],
+async def delete_permissions(perm_ids: Annotated[list[int], Query(description="Список ID прав для удаления")],
+                             current_user: Annotated[User, Depends(get_current_user)],
                              service: Annotated[PermissionManagementService,
                              Depends(get_permission_management_service)]) -> dict:
     await service.delete_permissions(perm_ids)
@@ -75,7 +76,7 @@ async def delete_permissions(perm_ids: list[int], current_user: Annotated[User, 
     return {"message": "Permissions deleted"}
 
 
-@router.delete("/")
+@router.delete("/all")
 @require_permission("permission", "delete")
 async def delete_all_permissions(current_user: Annotated[User, Depends(get_current_user)],
                                  service: Annotated[PermissionManagementService,

@@ -15,6 +15,4 @@ class Role(Base):
 
     permissions = relationship("Permission",
                                secondary="role_permissions",
-                               back_populates="roles",
-                               cascade="all, delete-orphan",
-                               passive_deletes=True)
+                               back_populates="roles")
